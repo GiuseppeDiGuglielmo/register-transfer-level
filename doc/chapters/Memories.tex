@@ -265,8 +265,9 @@ The clocked elements (\texttt{rtl\_dff}, \texttt{rtl\_dff\_inv}, \texttt{rtl\_jk
 		\textbf{Attribute}            & \textbf{Effect}                                                                                   \\
 		\midrule
 		\texttt{rtl\_enable}          & Adds the \texttt{EN} pin. The element becomes at least 1.6cm wide.                                \\
-		\texttt{rtl\_reset}           & Adds the \texttt{RST} pin at the bottom. The element becomes at least 1.9cm wide.                 \\
+		\texttt{rtl\_reset}           & Adds the \texttt{RST} pin at the bottom, or at the top if the clock is at the bottom (\texttt{rtl\_clock=bottom}). The element becomes at least 1.9cm wide. \\
 		\texttt{rtl\_reset=top}       & Adds the \texttt{RST} pin at the top.                                                             \\
+		\texttt{rtl\_reset=bottom}    & Adds the \texttt{RST} pin at the bottom, also next to a bottom clock.                             \\
 		\texttt{rtl\_enable\_at=0.3}  & Moves the \texttt{EN} pin: fraction of the left side, from top (0) to bottom (1). Give it before \texttt{rtl\_enable}. \\
 		\bottomrule
 	\end{tabular}
@@ -276,7 +277,7 @@ The clocked elements (\texttt{rtl\_dff}, \texttt{rtl\_dff\_inv}, \texttt{rtl\_jk
 \begin{itemize}
 	\item \textbf{Custom Anchors}: \texttt{-EN} and \texttt{-RST}.
 	\item \textbf{Note}: On \texttt{rtl\_reg\_clk} the \texttt{EN} pin sits near the top, so that it stays clear of the register name.
-	\item \textbf{Note}: With \texttt{rtl\_clock=bottom} and \texttt{rtl\_reset} on the same element, the clock sits on the left half of the bottom edge and the reset to its right, and the element becomes at least 2.4cm wide. The order of the two attributes does not matter.
+	\item \textbf{Note}: With \texttt{rtl\_clock=bottom}, a plain \texttt{rtl\_reset} moves to the top. With \texttt{rtl\_reset=bottom} the clock sits on the left half of the bottom edge and the reset to its right, and the element becomes at least 2.4cm wide. The order of the attributes does not matter.
 \end{itemize}
 
 \subsubsection{\sffamily Listing}
@@ -297,13 +298,19 @@ The clocked elements (\texttt{rtl\_dff}, \texttt{rtl\_dff\_inv}, \texttt{rtl\_jk
 	\end{tikzpicture}
 \end{RTLexample}
 
-\begin{RTLexample}[Clock and Reset at the Bottom]
+\begin{RTLexample}[Reset with a Bottom Clock]
 	\begin{tikzpicture}[>=Stealth, thick, scale=0.8]
-		\node[rtl_dff, rtl_clock=bottom, rtl_reset] (FF) at (0,0) {};
+		\node[rtl_dff, rtl_clock=bottom, rtl_reset] (A) at (0,0) {};
+		\node[rtl_dff, rtl_clock=bottom, rtl_reset=bottom] (B) at (6,0) {};
 
-		\draw[<-] (FF-D) -- ++(-0.8,0) node[left] {d};
-		\draw[<-] (FF-CLK) -- ++(0,-0.8) node[below] {clk};
-		\draw[<-] (FF-RST) -- ++(0,-0.8) node[below] {rst};
-		\draw[->] (FF-Q) -- ++(0.8,0) node[right] {q};
+		\draw[<-] (A-D) -- ++(-0.8,0) node[left] {d};
+		\draw[<-] (A-CLK) -- ++(0,-0.8) node[below] {clk};
+		\draw[<-] (A-RST) -- ++(0,0.8) node[above] {rst};
+		\draw[->] (A-Q) -- ++(0.8,0) node[right] {q};
+
+		\draw[<-] (B-D) -- ++(-0.8,0) node[left] {d};
+		\draw[<-] (B-CLK) -- ++(0,-0.8) node[below] {clk};
+		\draw[<-] (B-RST) -- ++(0,-0.8) node[below] {rst};
+		\draw[->] (B-Q) -- ++(0.8,0) node[right] {q};
 	\end{tikzpicture}
 \end{RTLexample}
