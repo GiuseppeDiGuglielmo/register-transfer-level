@@ -34,42 +34,6 @@
 \pgfdeclarelayer{foreground}
 \pgfsetlayers{background,main,foreground}
 
-% clock and reset on the top and bottom edges. rtl_clock=bottom and rtl_reset
-% both call this, so the order of the two keys does not matter:
-%   rtl_reset          : bottom centre, or top centre if the clock is at the bottom
-%   rtl_reset=top      : top centre
-%   rtl_reset=bottom   : bottom; next to a bottom clock the two sit side by side
-%                        and the element is at least 2.4cm wide
-% rtl_enable calls it too: a top reset moves right of an EN pin that sits
-% near the top corner (rtl_reg_clk).
-% The results are global because the pins are drawn after the node options
-% are gone. Positions are fractions from the left to the right corner.
-\newif\ifregtrans@clkbottom
-\newif\ifregtrans@enable
-\def\regtrans@rstmode{0}% 0 none, 1 automatic, 2 bottom, 3 top
-\gdef\regtrans@clkatnow{0.5}
-\gdef\regtrans@rstatnow{0.5}
-\gdef\regtrans@rstsidenow{south}
-\gdef\regtrans@rstshiftnow{2pt}
-\newcommand{\regtrans@edgepins}{%
-	\gdef\regtrans@clkatnow{0.5}\gdef\regtrans@rstatnow{0.5}%
-	\gdef\regtrans@rstsidenow{south}\gdef\regtrans@rstshiftnow{2pt}%
-	\ifregtrans@clkbottom
-		\ifnum\regtrans@rstmode=1 \def\regtrans@rstmode{3}\fi
-		\ifnum\regtrans@rstmode=2
-			\gdef\regtrans@clkatnow{0.3}\gdef\regtrans@rstatnow{0.62}%
-			\pgfkeysalso{/tikz/rtl_pin_min_width=2.4cm}%
-		\fi
-	\fi
-	\ifnum\regtrans@rstmode=3
-		\gdef\regtrans@rstsidenow{north}\gdef\regtrans@rstshiftnow{-2pt}%
-		% an EN pin near the top corner: move the reset clear of its label
-		\ifregtrans@enable\ifdim\regtrans@enableat pt<0.3pt
-			\gdef\regtrans@rstatnow{0.62}%
-		\fi\fi
-	\fi
-}
-
 \tikzset{
 	rtl_width/.style={
 			minimum width=#1
@@ -500,6 +464,42 @@
 		}
 	\coordinate (#2-in) at (#2.west);
 	\coordinate (#2-sel) at (#2.south);
+}
+
+% clock and reset on the top and bottom edges. rtl_clock=bottom and rtl_reset
+% both call this, so the order of the two keys does not matter:
+%   rtl_reset          : bottom centre, or top centre if the clock is at the bottom
+%   rtl_reset=top      : top centre
+%   rtl_reset=bottom   : bottom; next to a bottom clock the two sit side by side
+%                        and the element is at least 2.4cm wide
+% rtl_enable calls it too: a top reset moves right of an EN pin that sits
+% near the top corner (rtl_reg_clk).
+% The results are global because the pins are drawn after the node options
+% are gone. Positions are fractions from the left to the right corner.
+\newif\ifregtrans@clkbottom
+\newif\ifregtrans@enable
+\def\regtrans@rstmode{0}% 0 none, 1 automatic, 2 bottom, 3 top
+\gdef\regtrans@clkatnow{0.5}
+\gdef\regtrans@rstatnow{0.5}
+\gdef\regtrans@rstsidenow{south}
+\gdef\regtrans@rstshiftnow{2pt}
+\newcommand{\regtrans@edgepins}{%
+	\gdef\regtrans@clkatnow{0.5}\gdef\regtrans@rstatnow{0.5}%
+	\gdef\regtrans@rstsidenow{south}\gdef\regtrans@rstshiftnow{2pt}%
+	\ifregtrans@clkbottom
+		\ifnum\regtrans@rstmode=1 \def\regtrans@rstmode{3}\fi
+		\ifnum\regtrans@rstmode=2
+			\gdef\regtrans@clkatnow{0.3}\gdef\regtrans@rstatnow{0.62}%
+			\pgfkeysalso{/tikz/rtl_pin_min_width=2.4cm}%
+		\fi
+	\fi
+	\ifnum\regtrans@rstmode=3
+		\gdef\regtrans@rstsidenow{north}\gdef\regtrans@rstshiftnow{-2pt}%
+		% an EN pin near the top corner: move the reset clear of its label
+		\ifregtrans@enable\ifdim\regtrans@enableat pt<0.3pt
+			\gdef\regtrans@rstatnow{0.62}%
+		\fi\fi
+	\fi
 }
 
 %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
