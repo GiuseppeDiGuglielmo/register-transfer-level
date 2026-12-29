@@ -12,3 +12,5 @@ register-transfer-level
 !LICENSE
 !*.svg
 !*.sh
+!*.py
+!*.v
