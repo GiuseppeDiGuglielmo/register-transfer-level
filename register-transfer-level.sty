@@ -34,6 +34,23 @@
 \pgfdeclarelayer{foreground}
 \pgfsetlayers{background,main,foreground}
 
+% bottom pins: a bottom clock and a bottom reset share the bottom edge.
+% Each of the two keys calls this, so the order of the keys does not matter.
+% Together they sit side by side and the element is at least 2.4cm wide.
+% The positions are fractions from the left to the right corner; they are
+% global because the pins are drawn after the node options are gone.
+\newif\ifregtrans@clkbottom
+\newif\ifregtrans@rstbottom
+\gdef\regtrans@clkatnow{0.5}
+\gdef\regtrans@rstatnow{0.5}
+\newcommand{\regtrans@bottompins}{%
+	\gdef\regtrans@clkatnow{0.5}\gdef\regtrans@rstatnow{0.5}%
+	\ifregtrans@clkbottom\ifregtrans@rstbottom
+		\gdef\regtrans@clkatnow{0.3}\gdef\regtrans@rstatnow{0.62}%
+		\pgfkeysalso{/tikz/rtl_pin_min_width=2.4cm}%
+	\fi\fi
+}
+
 \tikzset{
 	rtl_width/.style={
 			minimum width=#1
@@ -72,19 +89,21 @@
 	% clock position: rtl_clock=left (default of the element) or rtl_clock=bottom
 	% must be given after the element style, e.g. \node[rtl_dff, rtl_clock=bottom]
 	% bottom also widens the element to at least 1.6cm so the marker clears the pin labels
+	% together with rtl_reset (bottom) the clock moves left and the reset right
 	%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
 	rtl_clock/.is choice,
 	rtl_clock/left/.style={},
 	rtl_clock/bottom/.style={
 			/utils/exec={\pgfmathsetlengthmacro\regtrans@minwidth{max(\pgfkeysvalueof{/pgf/minimum width},1.6cm)}},
 			minimum width/.expanded=\regtrans@minwidth,
+			/utils/exec={\regtrans@clkbottomtrue\regtrans@bottompins},
 			path picture={
-					\path (path picture bounding box.south) coordinate (S);
+					\path ($(path picture bounding box.south west)!\regtrans@clkatnow!(path picture bounding box.south east)$) coordinate (S);
 					\draw[thick, black, line join=round] ($(S)+(-0.15, 0)$) -- ($(S)+(0, 0.3)$) -- ($(S)+(0.15, 0)$);
 				},
 			append after command={
 					\pgfextra{\edef\regtrans@savednode{\tikzlastnode}}
-					(\regtrans@savednode.south) coordinate (\regtrans@savednode-CLK)
+					($(\regtrans@savednode.south west)!\regtrans@clkatnow!(\regtrans@savednode.south east)$) coordinate (\regtrans@savednode-CLK)
 					\pgfextra{\xdef\tikzlastnode{\regtrans@savednode}}
 				}
 		},
@@ -117,9 +136,10 @@
 	rtl_reset/.default=bottom,
 	rtl_reset/bottom/.style={
 			rtl_pin_min_width=1.9cm,
+			/utils/exec={\regtrans@rstbottomtrue\regtrans@bottompins},
 			append after command={
 					\pgfextra{\edef\regtrans@savednode{\tikzlastnode}}
-					(\regtrans@savednode.south) coordinate (\regtrans@savednode-RST) node[font=\sffamily\small, anchor=south, inner sep=0pt, yshift=2pt] {RST}
+					($(\regtrans@savednode.south west)!\regtrans@rstatnow!(\regtrans@savednode.south east)$) coordinate (\regtrans@savednode-RST) node[font=\sffamily\small, anchor=south, inner sep=0pt, yshift=2pt] {RST}
 					\pgfextra{\xdef\tikzlastnode{\regtrans@savednode}}
 				}
 		},
