@@ -323,7 +323,8 @@
 			/utils/exec={\xdef\regtrans@initsidenow{\regtrans@initside}},
 			append after command={
 					\pgfextra{\edef\regtrans@savednode{\tikzlastnode}}
-					\pgfextra{\regtrans@initarrow{#1}}
+					% a separate picture element: must not end the path the node sits on
+					\pgfextra{\pgfinterruptpath\regtrans@initarrow{#1}\endpgfinterruptpath}
 					\pgfextra{\xdef\tikzlastnode{\regtrans@savednode}}
 				}
 		},
@@ -521,16 +522,28 @@
 \def\regtrans@initside{left}
 \newcommand{\regtrans@initarrow}[1]{%
 	\def\regtrans@tmp{left}\ifx\regtrans@initsidenow\regtrans@tmp
-		\draw[->, solid] ($(\regtrans@savednode.west)+(-0.6cm,0)$) node[rtl_state_init_text, anchor=east] {#1} -- (\regtrans@savednode.west);
+		\regtrans@initdraw{west}{east}{#1}%
 	\fi
 	\def\regtrans@tmp{right}\ifx\regtrans@initsidenow\regtrans@tmp
-		\draw[->, solid] ($(\regtrans@savednode.east)+(0.6cm,0)$) node[rtl_state_init_text, anchor=west] {#1} -- (\regtrans@savednode.east);
+		\regtrans@initdraw{east}{west}{#1}%
 	\fi
 	\def\regtrans@tmp{top}\ifx\regtrans@initsidenow\regtrans@tmp
-		\draw[->, solid] ($(\regtrans@savednode.north)+(0,0.6cm)$) node[rtl_state_init_text, anchor=south] {#1} -- (\regtrans@savednode.north);
+		\regtrans@initdraw{north}{south}{#1}%
 	\fi
 	\def\regtrans@tmp{bottom}\ifx\regtrans@initsidenow\regtrans@tmp
-		\draw[->, solid] ($(\regtrans@savednode.south)+(0,-0.6cm)$) node[rtl_state_init_text, anchor=north] {#1} -- (\regtrans@savednode.south);
+		\regtrans@initdraw{south}{north}{#1}%
+	\fi
+}
+% #1 {}             : Anchor of the state the arrow points to
+% #2 {}             : Anchor of the text
+% #3 {}             : Text
+% The start is measured from the state itself (0.6cm outwards on the line from
+% its centre through the anchor), so it is right in rotated or mirrored scopes.
+\newcommand{\regtrans@initdraw}[3]{%
+	\if\relax\detokenize{#3}\relax
+		\draw[->, solid] ($(\regtrans@savednode.#1)!-0.6cm!(\regtrans@savednode.center)$) -- (\regtrans@savednode.#1);
+	\else
+		\draw[->, solid] ($(\regtrans@savednode.#1)!-0.6cm!(\regtrans@savednode.center)$) node[rtl_state_init_text, anchor=#2] {#3} -- (\regtrans@savednode.#1);
 	\fi
 }
 
