@@ -29,6 +29,7 @@ This package is intended primarily for FPGA engineers (I feel your pain!), ASIC 
 * **Smart Bus Routing:** The Anchor points of the elements are preserved for easier signal / bus routing. Buses can also be created automatically, and their width marker follows the line: the label sits below horizontal segments and beside vertical ones.
 * **Hardware Semantics:** Includes standard representations for D-Flip-Flops, Tri-State Buffers, ALUs (`\createAlu`), Shift Registers, and Register Files to name a few.
 * **Optional Pins:** Clocked elements can take the clock from the left or from the bottom (`rtl_clock=bottom`) and can get an enable pin (`rtl_enable`) and a reset pin (`rtl_reset`), each with its own anchor.
+* **Controller and Datapath:** State diagrams (`rtl_state`, `rtl_transition`), control and status wires (`rtl_control`, `rtl_status`) and labelled frames (`\createFrame`) put a finite state machine next to its datapath.
 
 ---
 
