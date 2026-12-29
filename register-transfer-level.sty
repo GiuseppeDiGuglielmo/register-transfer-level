@@ -323,8 +323,10 @@
 			/utils/exec={\xdef\regtrans@initsidenow{\regtrans@initside}},
 			append after command={
 					\pgfextra{\edef\regtrans@savednode{\tikzlastnode}}
-					% a separate picture element: must not end the path the node sits on
-					\pgfextra{\pgfinterruptpath\regtrans@initarrow{#1}\endpgfinterruptpath}
+					% a separate picture element: must not end the path the node sits on.
+					% It goes into TikZ's node box, which is painted after the path, so a
+					% fill of that path does not cover the arrow.
+					\pgfextra{\setbox\tikz@figbox=\hbox{\unhbox\tikz@figbox\pgfinterruptpath\regtrans@initarrow{#1}\endpgfinterruptpath}}
 					\pgfextra{\xdef\tikzlastnode{\regtrans@savednode}}
 				}
 		},
