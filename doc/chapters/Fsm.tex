@@ -155,3 +155,56 @@ The command \texttt{\textbackslash createFrame} draws a dashed frame around a gr
 		\draw[rtl_control] (fsm.east) -- node[above] {en} (R.west);
 	\end{tikzpicture}
 \end{RTLexample}
+
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+\subsection{\sffamily State Machines from Verilog}
+
+\subsubsection{\sffamily Description}
+The script \texttt{tools/rtl2fsm.py} draws the state machines of a Verilog design. It runs Yosys to extract them and writes one \texttt{tikzpicture} per machine, made of the states and transitions of this chapter. It draws the controller only; the datapath is left to the author.
+
+\subsubsection{\sffamily Syntax}
+\texttt{python3 tools/rtl2fsm.py [options] file.v ...}
+
+\subsubsection{\sffamily Parameters}
+\begin{center}
+	\begin{tabular}{lp{9.5cm}}
+		\toprule
+		\textbf{Option}                & \textbf{Description}                                                                                     \\
+		\midrule
+		\texttt{-o file}               & Output file. The default is the standard output.                                                         \\
+		\texttt{-{}-standalone}        & Writes a complete document and not only the picture.                                                     \\
+		\texttt{-{}-top module}        & Top module of the design.                                                                                \\
+		\texttt{-{}-sv}                & Reads the files as SystemVerilog.                                                                        \\
+		\texttt{-{}-list}              & Lists the state machines that were found.                                                                \\
+		\texttt{-{}-fsm name}          & Draws only the machine with this state register.                                                         \\
+		\texttt{-{}-outputs a,b}       & Signals to draw as outputs. The default is every named signal that depends only on the state and on conditions. \\
+		\texttt{-{}-self-loops}        & Also draws the transitions that stay in a state and set no output.                                       \\
+		\texttt{-{}-layout name}       & \texttt{circle}, \texttt{row}, \texttt{column} or \texttt{dot}. The default is a circle up to four states and \texttt{dot} above that. \\
+		\texttt{-{}-json file}         & Reads a netlist written by Yosys and does not run Yosys.                                                 \\
+		\bottomrule
+	\end{tabular}
+\end{center}
+
+\subsubsection{\sffamily Notes}
+\begin{itemize}
+	\item \textbf{Requirements}: Python 3 and Yosys. The \texttt{dot} layout also needs Graphviz; it places the states and routes the edges, so its coordinates are fixed, while the other layouts write edges that are easy to change by hand.
+	\item \textbf{States}: A state has the name of the parameter or enum value that holds its code.
+	\item \textbf{Outputs}: An output is written in a state if it is set for all transitions that leave the state, and after a slash on a transition otherwise. Outputs that are not listed are 0. Outputs that are registers are not drawn.
+	\item \textbf{Reset}: A synchronous reset is drawn as the arrow into the reset state and not as a transition out of every state.
+	\item \textbf{Note}: Yosys finds a state machine only if its register is assigned and compared with constants. A register that is also an output, or that has a single bit, is not found.
+\end{itemize}
+
+\subsubsection{\sffamily Listing}
+The picture below is the unchanged output of the script for \texttt{examples/FSMD/controller.v}, the controller of the \emph{Controller and Datapath} example.
+\begin{RTLexample}[State Machine from Verilog]
+	\begin{tikzpicture}[>=Stealth, thick, font=\sffamily]
+		\node[rtl_state_init={rst}, rtl_init_from=top] (idle) at (0,1.96) {IDLE\\en};
+		\node[rtl_state] (run) at (1.7,-0.98) {RUN};
+		\node[rtl_state] (done) at (-1.7,-0.98) {DONE};
+		\path[rtl_transition]
+		(idle) edge node {start} (run)
+		(run) edge[out=330, in=300, loop] node[anchor=135] {!eq / en, sel} (run)
+		(run) edge node {eq} (done)
+		(done) edge node {!start} (idle);
+	\end{tikzpicture}
+\end{RTLexample}
