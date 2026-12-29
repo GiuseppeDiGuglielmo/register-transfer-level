@@ -69,6 +69,26 @@
 				}
 		},
 	%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+	% clock position: rtl_clock=left (default of the element) or rtl_clock=bottom
+	% must be given after the element style, e.g. \node[rtl_dff, rtl_clock=bottom]
+	% bottom also widens the element to at least 1.6cm so the marker clears the pin labels
+	%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+	rtl_clock/.is choice,
+	rtl_clock/left/.style={},
+	rtl_clock/bottom/.style={
+			/utils/exec={\pgfmathsetlengthmacro\regtrans@minwidth{max(\pgfkeysvalueof{/pgf/minimum width},1.6cm)}},
+			minimum width/.expanded=\regtrans@minwidth,
+			path picture={
+					\path (path picture bounding box.south) coordinate (S);
+					\draw[thick, black, line join=round] ($(S)+(-0.15, 0)$) -- ($(S)+(0, 0.3)$) -- ($(S)+(0.15, 0)$);
+				},
+			append after command={
+					\pgfextra{\edef\regtrans@savednode{\tikzlastnode}}
+					(\regtrans@savednode.south) coordinate (\regtrans@savednode-CLK)
+					\pgfextra{\xdef\tikzlastnode{\regtrans@savednode}}
+				}
+		},
+	%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
 	% base box
 	%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
 	rtl_base_box/.style={
