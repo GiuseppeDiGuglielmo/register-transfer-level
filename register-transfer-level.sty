@@ -65,6 +65,16 @@
 	\fi
 }
 
+% splits the value of rtl_bus_flex into label and position
+\def\regtrans@busflex#1,#2,#3\@nil{%
+	\def\regtrans@tmp{#2}%
+	\ifx\regtrans@tmp\pgfutil@empty
+		\tikzset{rtl_bus_flex@at={#1}{0.5}}%
+	\else
+		\tikzset{rtl_bus_flex@at={#1}{#2}}%
+	\fi
+}
+
 \tikzset{
 	rtl_width/.style={
 			minimum width=#1
@@ -294,7 +304,9 @@
 			postaction={decorate}
 		},
 	rtl_bus/.default={},
-	rtl_bus_flex/.style args={#1,#2}{
+	% rtl_bus_flex={label,position}; the position is optional and defaults to 0.5
+	rtl_bus_flex/.code={\regtrans@busflex#1,,\@nil},
+	rtl_bus_flex@at/.style 2 args={
 			line width=2,
 			decoration={
 					markings,
