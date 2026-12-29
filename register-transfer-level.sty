@@ -46,66 +46,6 @@
 \regtrans@addlayers
 \AtBeginDocument{\edef\regtrans@layers{\pgf@layerlist}\regtrans@addlayers}
 
-%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
-% bus marker (internal): slash across the line plus the width label
-%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
-% The slash is drawn in the frame of the path, so it crosses the line at the
-% same angle in every direction. The label stays upright: below the line on
-% mostly horizontal segments, to the right of it on mostly vertical ones.
-% The marker sits at the middle of the shaft, not counting an arrow tip.
-% #1 {}             : Label (bit width)
-\newcommand{\regtrans@busmark}[1]{%
-	% centre the marker on the visible shaft: move it away from an arrow tip
-	% by half the tip length (3pt + 4.5 line widths, the Stealth default)
-	\pgfmathsetlengthmacro{\regtrans@bustip}{(3pt + 4.5*\the\pgflinewidth)/2}%
-	\ifx\pgf@end@tip@sequence\pgfutil@empty\else\pgftransformxshift{-\regtrans@bustip}\fi
-	\ifx\pgf@start@tip@sequence\pgfutil@empty\else\pgftransformxshift{\regtrans@bustip}\fi
-	\draw[-, solid, line width=0.8pt, line cap=round] (-2.2pt, -4.5pt) -- (2.2pt, 4.5pt);
-	\pgfmathtruncatemacro{\regtrans@bushoriz}{abs(cos(\pgfdecoratedangle)) >= abs(sin(\pgfdecoratedangle))}%
-	\pgftransformresetnontranslations
-	\ifnum\regtrans@bushoriz=1
-		\node[font=\sffamily, anchor=north, inner sep=0pt, yshift=-8pt] {#1};
-	\else
-		\node[font=\sffamily, anchor=west, inner sep=0pt, xshift=8pt] {#1};
-	\fi
-}
-
-% clock and reset on the top and bottom edges. rtl_clock=bottom and rtl_reset
-% both call this, so the order of the two keys does not matter:
-%   rtl_reset          : bottom centre, or top centre if the clock is at the bottom
-%   rtl_reset=top      : top centre
-%   rtl_reset=bottom   : bottom; next to a bottom clock the two sit side by side
-%                        and the element is at least 2.4cm wide
-% rtl_enable calls it too: a top reset moves right of an EN pin that sits
-% near the top corner (rtl_reg_clk).
-% The results are global because the pins are drawn after the node options
-% are gone. Positions are fractions from the left to the right corner.
-\newif\ifregtrans@clkbottom
-\newif\ifregtrans@enable
-\def\regtrans@rstmode{0}% 0 none, 1 automatic, 2 bottom, 3 top
-\gdef\regtrans@clkatnow{0.5}
-\gdef\regtrans@rstatnow{0.5}
-\gdef\regtrans@rstsidenow{south}
-\gdef\regtrans@rstshiftnow{2pt}
-\newcommand{\regtrans@edgepins}{%
-	\gdef\regtrans@clkatnow{0.5}\gdef\regtrans@rstatnow{0.5}%
-	\gdef\regtrans@rstsidenow{south}\gdef\regtrans@rstshiftnow{2pt}%
-	\ifregtrans@clkbottom
-		\ifnum\regtrans@rstmode=1 \def\regtrans@rstmode{3}\fi
-		\ifnum\regtrans@rstmode=2
-			\gdef\regtrans@clkatnow{0.3}\gdef\regtrans@rstatnow{0.62}%
-			\pgfkeysalso{/tikz/rtl_pin_min_width=2.4cm}%
-		\fi
-	\fi
-	\ifnum\regtrans@rstmode=3
-		\gdef\regtrans@rstsidenow{north}\gdef\regtrans@rstshiftnow{-2pt}%
-		% an EN pin near the top corner: move the reset clear of its label
-		\ifregtrans@enable\ifdim\regtrans@enableat pt<0.3pt
-			\gdef\regtrans@rstatnow{0.62}%
-		\fi\fi
-	\fi
-}
-
 % splits the value of rtl_bus_flex into label and position
 \def\regtrans@busflex#1,#2,#3\@nil{%
 	\def\regtrans@tmp{#2}%
@@ -512,6 +452,30 @@
 }
 
 %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+% bus marker (internal): slash across the line plus the width label
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+% The slash is drawn in the frame of the path, so it crosses the line at the
+% same angle in every direction. The label stays upright: below the line on
+% mostly horizontal segments, to the right of it on mostly vertical ones.
+% The marker sits at the middle of the shaft, not counting an arrow tip.
+% #1 {}             : Label (bit width)
+\newcommand{\regtrans@busmark}[1]{%
+	% centre the marker on the visible shaft: move it away from an arrow tip
+	% by half the tip length (3pt + 4.5 line widths, the Stealth default)
+	\pgfmathsetlengthmacro{\regtrans@bustip}{(3pt + 4.5*\the\pgflinewidth)/2}%
+	\ifx\pgf@end@tip@sequence\pgfutil@empty\else\pgftransformxshift{-\regtrans@bustip}\fi
+	\ifx\pgf@start@tip@sequence\pgfutil@empty\else\pgftransformxshift{\regtrans@bustip}\fi
+	\draw[-, solid, line width=0.8pt, line cap=round] (-2.2pt, -4.5pt) -- (2.2pt, 4.5pt);
+	\pgfmathtruncatemacro{\regtrans@bushoriz}{abs(cos(\pgfdecoratedangle)) >= abs(sin(\pgfdecoratedangle))}%
+	\pgftransformresetnontranslations
+	\ifnum\regtrans@bushoriz=1
+		\node[font=\sffamily, anchor=north, inner sep=0pt, yshift=-8pt] {#1};
+	\else
+		\node[font=\sffamily, anchor=west, inner sep=0pt, xshift=8pt] {#1};
+	\fi
+}
+
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
 % custom MUX creation 
 %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
 % Parameters:
@@ -567,6 +531,42 @@
 		}
 	\coordinate (#2-in) at (#2.west);
 	\coordinate (#2-sel) at (#2.south);
+}
+
+% clock and reset on the top and bottom edges. rtl_clock=bottom and rtl_reset
+% both call this, so the order of the two keys does not matter:
+%   rtl_reset          : bottom centre, or top centre if the clock is at the bottom
+%   rtl_reset=top      : top centre
+%   rtl_reset=bottom   : bottom; next to a bottom clock the two sit side by side
+%                        and the element is at least 2.4cm wide
+% rtl_enable calls it too: a top reset moves right of an EN pin that sits
+% near the top corner (rtl_reg_clk).
+% The results are global because the pins are drawn after the node options
+% are gone. Positions are fractions from the left to the right corner.
+\newif\ifregtrans@clkbottom
+\newif\ifregtrans@enable
+\def\regtrans@rstmode{0}% 0 none, 1 automatic, 2 bottom, 3 top
+\gdef\regtrans@clkatnow{0.5}
+\gdef\regtrans@rstatnow{0.5}
+\gdef\regtrans@rstsidenow{south}
+\gdef\regtrans@rstshiftnow{2pt}
+\newcommand{\regtrans@edgepins}{%
+	\gdef\regtrans@clkatnow{0.5}\gdef\regtrans@rstatnow{0.5}%
+	\gdef\regtrans@rstsidenow{south}\gdef\regtrans@rstshiftnow{2pt}%
+	\ifregtrans@clkbottom
+		\ifnum\regtrans@rstmode=1 \def\regtrans@rstmode{3}\fi
+		\ifnum\regtrans@rstmode=2
+			\gdef\regtrans@clkatnow{0.3}\gdef\regtrans@rstatnow{0.62}%
+			\pgfkeysalso{/tikz/rtl_pin_min_width=2.4cm}%
+		\fi
+	\fi
+	\ifnum\regtrans@rstmode=3
+		\gdef\regtrans@rstsidenow{north}\gdef\regtrans@rstshiftnow{-2pt}%
+		% an EN pin near the top corner: move the reset clear of its label
+		\ifregtrans@enable\ifdim\regtrans@enableat pt<0.3pt
+			\gdef\regtrans@rstatnow{0.62}%
+		\fi\fi
+	\fi
 }
 
 %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
