@@ -278,7 +278,7 @@ The clocked elements (\texttt{rtl\_dff}, \texttt{rtl\_dff\_inv}, \texttt{rtl\_jk
 	\item \textbf{Custom Anchors}: \texttt{-EN} and \texttt{-RST}.
 	\item \textbf{Note}: On \texttt{rtl\_reg\_clk} the \texttt{EN} pin sits near the top, so that it stays clear of the register name. A reset at the top then moves a little to the right of the centre, clear of the \texttt{EN} label.
 	\item \textbf{Note}: On \texttt{rtl\_jk\_ff} the \texttt{EN} pin sits between \texttt{J} and the clock, and the element becomes at least 2.6cm high.
-	\item \textbf{Note}: With \texttt{rtl\_clock=bottom}, a plain \texttt{rtl\_reset} moves to the top. With \texttt{rtl\_reset=bottom} the clock sits on the left half of the bottom edge and the reset to its right, and the element becomes at least 2.4cm wide. The order of the attributes does not matter.
+	\item \textbf{Note}: If the clock is at the bottom (\texttt{rtl\_clock=bottom}), a plain \texttt{rtl\_reset} moves to the top. With \texttt{rtl\_reset=bottom} the clock sits on the left half of the bottom edge and the reset to its right, and the element becomes at least 2.4cm wide. The order of the attributes does not matter.
 \end{itemize}
 
 \subsubsection{\sffamily Listing}
