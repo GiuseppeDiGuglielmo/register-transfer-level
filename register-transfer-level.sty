@@ -131,6 +131,10 @@
 			append after command={
 					\pgfextra{\edef\regtrans@savednode{\tikzlastnode}}
 					(\regtrans@savednode.south) coordinate (\regtrans@savednode-CLK)
+					\pgfextra{\xdef\tikzlastnode{\regtrans@savednode}}
+				}
+		},
+	%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
 	% optional control pins for clocked elements, given after the element style:
 	%   rtl_enable            : EN pin on the left side, coordinate <node>-EN
 	%   rtl_reset             : RST pin at the bottom,   coordinate <node>-RST
