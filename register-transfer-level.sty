@@ -291,11 +291,17 @@
 		},
 	%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
 	% finite state machine: states
-	% built on the TikZ automata library, so its keys can be added, e.g.
-	% "initial above", "accepting", "loop above"
+	%   rtl_state              : a state
+	%   rtl_state_init         : the reset state, with an incoming arrow
+	%   rtl_state_init={text}  : the same, with a text at the start of the arrow
+	%   rtl_init_from=top      : side the arrow comes from (left, right, top, bottom)
+	%   rtl_state_final        : a state with a double border
+	% The styles do not use the TikZ automata library, so they do not touch a
+	% document's own "state", "initial" or "accepting" styles.
 	%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
 	rtl_state/.style={
-			state,
+			draw,
+			circle,
 			fill=green!8,
 			minimum size=1.1cm,
 			inner sep=1pt,
@@ -303,20 +309,30 @@
 			font=\sffamily\small,
 			drop shadow
 		},
-	% reset state: #1 is the optional text at the start of the incoming arrow
-	% the automata keys "initial above/below/left/right" would add a second
-	% arrow, so they are reduced to setting the side for this node
+	% the arrow is drawn after the node options are gone: keep the side globally;
+	% both keys store it, so their order does not matter
+	rtl_init_from/.is choice,
+	rtl_init_from/left/.code={\def\regtrans@initside{left}\xdef\regtrans@initsidenow{left}},
+	rtl_init_from/right/.code={\def\regtrans@initside{right}\xdef\regtrans@initsidenow{right}},
+	rtl_init_from/top/.code={\def\regtrans@initside{top}\xdef\regtrans@initsidenow{top}},
+	rtl_init_from/bottom/.code={\def\regtrans@initside{bottom}\xdef\regtrans@initsidenow{bottom}},
+	rtl_init_from/above/.style={rtl_init_from=top},
+	rtl_init_from/below/.style={rtl_init_from=bottom},
 	rtl_state_init/.style={
 			rtl_state,
-			initial text={\sffamily\scriptsize #1},
-			initial by arrow,
-			initial by arrow/.style={}
+			/utils/exec={\xdef\regtrans@initsidenow{\regtrans@initside}},
+			append after command={
+					\pgfextra{\edef\regtrans@savednode{\tikzlastnode}}
+					\pgfextra{\regtrans@initarrow{#1}}
+					\pgfextra{\xdef\tikzlastnode{\regtrans@savednode}}
+				}
 		},
 	rtl_state_init/.default={},
-	% final state, drawn with a double border
 	rtl_state_final/.style={
 			rtl_state,
-			accepting
+			double,
+			double distance=1.5pt,
+			outer sep=.5\pgflinewidth+.3pt
 		},
 	%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
 	% finite state machine: transitions between states
@@ -325,6 +341,7 @@
 	rtl_transition/.style={
 			->,
 			auto,
+			align=center,
 			font=\sffamily\scriptsize
 		},
 	%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
@@ -357,6 +374,10 @@
 	rtl_frame_label/.style={
 			font=\sffamily,
 			gray
+		},
+	rtl_state_init_text/.style={
+			font=\sffamily\scriptsize,
+			inner sep=2pt
 		},
 	%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
 	% signal manipulation
@@ -483,11 +504,34 @@
 % #2 {}             : Name of the frame node
 % #3 {}             : Elements to enclose, e.g. (a)(b)(c)
 % #4 {}             : Label above the frame (may be empty)
-\usetikzlibrary{automata}
 \NewDocumentCommand{\createFrame}{ O{} m m m }{
 	\begin{pgfonlayer}{background}
-		\node[rtl_frame, fit={#3}, label={[rtl_frame_label]above:{#4}}, #1] (#2) {};
+		\if\relax\detokenize{#4}\relax
+			\node[rtl_frame, fit={#3}, #1] (#2) {};
+		\else
+			\node[rtl_frame, fit={#3}, label={[rtl_frame_label]above:{#4}}, #1] (#2) {};
+		\fi
 	\end{pgfonlayer}
+}
+
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+% reset arrow of rtl_state_init (internal)
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+% #1 {}             : Text at the start of the arrow
+\def\regtrans@initside{left}
+\newcommand{\regtrans@initarrow}[1]{%
+	\def\regtrans@tmp{left}\ifx\regtrans@initsidenow\regtrans@tmp
+		\draw[->, solid] ($(\regtrans@savednode.west)+(-0.6cm,0)$) node[rtl_state_init_text, anchor=east] {#1} -- (\regtrans@savednode.west);
+	\fi
+	\def\regtrans@tmp{right}\ifx\regtrans@initsidenow\regtrans@tmp
+		\draw[->, solid] ($(\regtrans@savednode.east)+(0.6cm,0)$) node[rtl_state_init_text, anchor=west] {#1} -- (\regtrans@savednode.east);
+	\fi
+	\def\regtrans@tmp{top}\ifx\regtrans@initsidenow\regtrans@tmp
+		\draw[->, solid] ($(\regtrans@savednode.north)+(0,0.6cm)$) node[rtl_state_init_text, anchor=south] {#1} -- (\regtrans@savednode.north);
+	\fi
+	\def\regtrans@tmp{bottom}\ifx\regtrans@initsidenow\regtrans@tmp
+		\draw[->, solid] ($(\regtrans@savednode.south)+(0,-0.6cm)$) node[rtl_state_init_text, anchor=north] {#1} -- (\regtrans@savednode.south);
+	\fi
 }
 
 %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
