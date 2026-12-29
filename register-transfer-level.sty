@@ -428,12 +428,13 @@
 % #4 {}             : Reference name for the new container
 % #5 {}             : Width of the level
 % #6 {}             : Height of the level
+%                     (the image is scaled to fit inside, keeping its proportions)
 % #7 {}             : Path to external PDF/Image
 \NewDocumentCommand{\createHierLevel}{ O{} m m m m m m }{
 	\node[draw, dashed, circle, gray, inner sep=4pt, fit=(#2)] (#2-focus) {};
 
 	\node[rtl_reg, rtl_width=#5, rtl_height=#6, inner sep=0pt, gray!4] (#4) at #3 {%
-		\includegraphics[width=#5, height=#6]{#7}%
+		\includegraphics[width=#5, height=#6, keepaspectratio]{#7}%
 	};
 
 	\begin{pgfonlayer}{background}
